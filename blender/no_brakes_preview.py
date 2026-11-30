@@ -12,7 +12,10 @@ S.world.color=(.015,.02,.035)
 def mat(n,c,metal=0,rough=.45,emit=0):
  m=bpy.data.materials.new(n); m.diffuse_color=(*c,1); m.use_nodes=True
  p=m.node_tree.nodes.get('Principled BSDF'); p.inputs['Base Color'].default_value=(*c,1); p.inputs['Metallic'].default_value=metal; p.inputs['Roughness'].default_value=rough
- if emit: p.inputs['Emission Color'].default_value=(*c,1); p.inputs['Emission Strength'].default_value=emit
+ if emit:
+  ek='Emission Color' if 'Emission Color' in p.inputs else 'Emission'
+  p.inputs[ek].default_value=(*c,1)
+  if 'Emission Strength' in p.inputs: p.inputs['Emission Strength'].default_value=emit
  return m
 dark=mat('Graphite',(.018,.026,.04),.55,.28); rubber=mat('Rubber',(.008,.01,.014),.1,.65)
 red=mat('Emergency red',(.65,.018,.025),.35,.25); glass=mat('Blue glass',(.025,.12,.2),.4,.18)
