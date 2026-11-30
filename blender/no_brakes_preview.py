@@ -23,7 +23,7 @@ white=mat('Warm white',(.8,.88,1),.05,.3,1.4); amber=mat('Warning amber',(1,.19,
 road=mat('Wet asphalt',(.025,.035,.05),.15,.3); lane=mat('Lane paint',(.8,.85,.9),.1,.25,1)
 def cube(n,loc,scale,ma,bev=.08):
  bpy.ops.mesh.primitive_cube_add(size=1,location=loc); o=bpy.context.object; o.name=n; o.dimensions=scale; bpy.ops.object.transform_apply(location=False,rotation=False,scale=True); o.data.materials.append(ma)
- if bev: mod=o.modifiers.new('Soft edges','BEVEL'); mod.width=bev; mod.segments=3; o.modifiers.new('Weighted normals','WEIGHTED_NORMAL')
+ if bev: mod=o.modifiers.new('Soft edges','BEVEL'); mod.width=bev; mod.segments=3
  return o
 def cyl(n,loc,r,depth,ma,rot=(0,0,0)):
  bpy.ops.mesh.primitive_cylinder_add(vertices=32,radius=r,depth=depth,location=loc,rotation=rot); o=bpy.context.object; o.name=n; o.data.materials.append(ma); return o
