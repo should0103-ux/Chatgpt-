@@ -7,8 +7,22 @@ on:
   workflow_dispatch:
 jobs:
   render:
+    name: Render segment ${{ matrix.part }}
     runs-on: ubuntu-22.04
     timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: 1
+            start: 1
+            end: 120
+          - part: 2
+            start: 121
+            end: 240
+          - part: 3
+            start: 241
+            end: 360
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
@@ -16,24 +30,45 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends blender ffmpeg xvfb
-      - name: Render 30-second vertical animation in Blender
+      - name: Render frame segment in Blender
+        env:
+          FRAME_START: ${{ matrix.start }}
+          FRAME_END: ${{ matrix.end }}
         run: |
           mkdir -p /tmp/frames
           xvfb-run -a blender --background --factory-startup --python blender/no_brakes_preview.py
-      - name: Encode MP4
-        run: |
-          ffmpeg -y -framerate 12 -i /tmp/frames/frame_%04d.png \
-            -c:v libx264 -preset medium -crf 19 -pix_fmt yuv420p \
-            -movflags +faststart no-brakes-30s-preview.mp4
-      - name: Upload preview video
+      - name: Upload segment frames
         uses: actions/upload-artifact@v4
         with:
-          name: no-brakes-30s-preview
-          path: no-brakes-30s-preview.mp4
-          retention-days: 7
-      - name: Upload render frames
-        uses: actions/upload-artifact@v4
-        with:
-          name: no-brakes-render-frames
+          name: no-brakes-frames-${{ matrix.part }}
           path: /tmp/frames/frame_*.png
           retention-days: 2
+
+  encode:
+    name: Assemble final 30-second MP4
+    needs: render
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Download all rendered frame segments
+        uses: actions/download-artifact@v4
+        with:
+          pattern: no-brakes-frames-*
+          merge-multiple: true
+          path: /tmp/frames
+      - name: Encode final MP4
+        run: |
+          test "$(find /tmp/frames -name 'frame_*.png' | wc -l)" -eq 360
+          ffmpeg -y -framerate 12 -start_number 1 -i /tmp/frames/frame_%04d.png \
+            -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p \
+            -movflags +faststart no-brakes-30s-final.mp4
+      - name: Upload final video
+        uses: actions/upload-artifact@v4
+        with:
+          name: no-brakes-30s-final
+          path: no-brakes-30s-final.mp4
+          retention-days: 7
