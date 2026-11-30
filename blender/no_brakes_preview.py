@@ -58,7 +58,7 @@ cube('Dashboard',(0,1.2,1.15),(3.8,1.2,.42),dark,.18)
 cube('Red hood',(0,3.1,.65),(3.3,2.2,.18),red,.12)
 cube('Windshield top',(0,1.85,2.6),(3.8,.18,.18),dark,.08)
 for x in [-1.8,1.8]: cube('A pillar',(x,1.85,1.95),(.18,.2,1.35),dark,.06)
-cube('Windshield',(0,1.88,2.05),(3.35,.035,1.05),glass,.02)
+# Omit the opaque windshield pane in this first-person render so the camera can see the road.
 cyl('Steering wheel',(0,.52,1.58),.58,.12,rubber,(math.pi/2,0,0))
 cyl('Steering hub',(0,.45,1.58),.19,.16,dark,(math.pi/2,0,0))
 for x in [-.8,0,.8]: cube('Dashboard screen',(x,.55,1.48),(.58,.04,.22),dark,.04)
