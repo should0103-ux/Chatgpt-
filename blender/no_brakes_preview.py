@@ -5,7 +5,7 @@ from mathutils import Vector
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)
 for d in bpy.data.materials: bpy.data.materials.remove(d)
 S=bpy.context.scene
-S.render.engine='BLENDER_EEVEE_NEXT'
+S.render.engine='BLENDER_EEVEE'
 S.render.resolution_x=360; S.render.resolution_y=640; S.render.resolution_percentage=100
 S.render.fps=15; S.frame_start=1; S.frame_end=450
 S.render.image_settings.file_format='PNG'
@@ -108,7 +108,7 @@ S.render.use_file_extension=True
 S.render.resolution_percentage=100
 S.render.image_settings.file_format='PNG'
 S.render.film_transparent=False
-S.render.engine='BLENDER_EEVEE_NEXT'
+S.render.engine='BLENDER_EEVEE'
 S.eevee.taa_render_samples=16
 # Motion blur
 S.render.use_motion_blur=True
