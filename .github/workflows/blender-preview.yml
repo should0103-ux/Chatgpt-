@@ -16,13 +16,13 @@ jobs:
         include:
           - part: 1
             start: 1
-            end: 120
+            end: 72
           - part: 2
-            start: 121
-            end: 240
+            start: 73
+            end: 144
           - part: 3
-            start: 241
-            end: 360
+            start: 145
+            end: 216
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
@@ -44,9 +44,25 @@ jobs:
           path: /tmp/frames/frame_*.png
           retention-days: 2
 
+  render-should01:
+    name: Render segment 4 on Should01 runner
+    uses: should0103-ux/Should01/.github/workflows/render-worker.yml@main
+    with:
+      part: "4"
+      start_frame: 217
+      end_frame: 288
+
+  render-should02:
+    name: Render segment 5 on Should02 runner
+    uses: should0103-ux/Should02/.github/workflows/render-worker.yml@main
+    with:
+      part: "5"
+      start_frame: 289
+      end_frame: 360
+
   encode:
     name: Assemble final 30-second MP4
-    needs: render
+    needs: [render, render-should01, render-should02]
     runs-on: ubuntu-22.04
     timeout-minutes: 30
     steps:
