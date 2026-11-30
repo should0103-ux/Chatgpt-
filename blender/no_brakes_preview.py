@@ -10,7 +10,11 @@ S.cycles.use_denoising=True
 S.render.resolution_x=360; S.render.resolution_y=640; S.render.resolution_percentage=100
 S.render.fps=8; S.frame_start=1; S.frame_end=240
 S.render.image_settings.file_format='PNG'
-S.world.color=(.015,.02,.035)
+S.world.color=(.12,.16,.24)
+S.world.use_nodes=True
+bg=S.world.node_tree.nodes.get('Background')
+bg.inputs['Color'].default_value=(.12,.16,.24,1)
+bg.inputs['Strength'].default_value=.45
 def mat(n,c,metal=0,rough=.45,emit=0):
  m=bpy.data.materials.new(n); m.diffuse_color=(*c,1); m.use_nodes=True
  p=m.node_tree.nodes.get('Principled BSDF'); p.inputs['Base Color'].default_value=(*c,1); p.inputs['Metallic'].default_value=metal; p.inputs['Roughness'].default_value=rough
@@ -35,6 +39,9 @@ def key(o,frame,loc=None,rot=None):
  if loc is not None: o.location=loc; o.keyframe_insert(data_path='location',frame=frame)
  if rot is not None: o.rotation_euler=rot; o.keyframe_insert(data_path='rotation_euler',frame=frame)
 def aim(o,pt): o.rotation_euler=(Vector(pt)-o.location).to_track_quat('-Z','Y').to_euler()
+def sun(n,rot,power,color):
+ bpy.ops.object.light_add(type='SUN',location=(0,0,8),rotation=rot)
+ l=bpy.context.object; l.name=n; l.data.energy=power; l.data.color=color; l.data.angle=math.radians(18)
 def light(n,loc,power,color,size):
  bpy.ops.object.light_add(type='AREA',location=loc); l=bpy.context.object; l.name=n; l.data.energy=power; l.data.color=color; l.data.shape='DISK'; l.data.size=size; aim(l,(0,0,0))
 # Wet road, moving dash pattern, roadside silhouettes
@@ -66,18 +73,19 @@ for x in [-.72,.72]: cube('Brake lamp',(x,11.88,.85),(.3,.08,.25),red,.04)
 cube('Traffic signal',(3,27,4),(.55,.4,1.8),dark,.12)
 for z in [4.55,4,3.45]: uv('Signal lens',(3,26.75,z),(.17,.09,.17),amber)
 # Driver camera: first-person, then exterior crash angle
-bpy.ops.object.camera_add(location=(0,-1.5,1.75)); cam=bpy.context.object; S.camera=cam; cam.data.lens=34
+bpy.ops.object.camera_add(location=(0,-1.5,1.75)); cam=bpy.context.object; S.camera=cam; cam.data.lens=34; cam.data.clip_end=250
 aim(cam,(0,10,1.5)); drive_rot=cam.rotation_euler.copy()
-light('Cool dashboard fill',(0,-1,4),450,(.22,.42,1),5)
+sun('Large soft moonlight',(math.radians(28),math.radians(-18),math.radians(-20)),2.0,(.45,.62,1))
+light('Cool dashboard fill',(0,-1,4),900,(.22,.42,1),5)
 light('Red cinematic rim',(0,4,3),650,(1,.035,.015),4)
 light('Moonlit road',(0,18,10),1200,(.35,.5,1),8)
 key(cam,1,(0,-1.5,1.75),drive_rot); key(cam,105,(0,-1.5,1.75),drive_rot)
 key(cam,135,(0,-.6,1.25),(drive_rot.x+math.radians(22),drive_rot.y,drive_rot.z))
 key(cam,165,(0,-1.5,1.75),drive_rot); key(cam,260,(0,-1.2,1.8),drive_rot)
 cam.location=(7,8,5); aim(cam,(0,10,0)); exterior_rot=cam.rotation_euler.copy()
-key(cam,300,(7,8,5),exterior_rot); key(cam,450,(5,2,4),exterior_rot)
-key(car,300,(0,14,.72),(0,0,0)); key(car,360,(1,10,1.2),(math.radians(25),0,math.radians(12)))
-key(car,420,(2,8,1.8),(math.radians(95),0,math.radians(35))); key(car,450,(2,8,1.8),(math.radians(95),0,math.radians(35)))
+key(cam,160,(7,8,5),exterior_rot); key(cam,240,(5,2,4),exterior_rot)
+key(car,160,(0,14,.72),(0,0,0)); key(car,185,(1,10,1.2),(math.radians(25),0,math.radians(12)))
+key(car,215,(2,8,1.8),(math.radians(95),0,math.radians(35))); key(car,240,(2,8,1.8),(math.radians(95),0,math.radians(35)))
 # 3D opening text
 bpy.ops.object.text_add(location=(0,0,3.1),rotation=(0,0,0)); title=bpy.context.object; title.data.body='BRAKES FAILED'; title.data.size=.28; title.data.align_x='CENTER'; title.data.materials.append(amber)
 title.keyframe_insert(data_path='location',frame=1); title.keyframe_insert(data_path='location',frame=60)
