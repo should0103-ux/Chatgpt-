@@ -5,10 +5,10 @@ bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=Fal
 for d in list(bpy.data.materials): bpy.data.materials.remove(d)
 S=bpy.context.scene
 S.render.engine='CYCLES'
-S.cycles.samples=8
+S.cycles.samples=4
 S.cycles.use_denoising=True
 S.render.resolution_x=360; S.render.resolution_y=640; S.render.resolution_percentage=100
-S.render.fps=12; S.frame_start=1; S.frame_end=360
+S.render.fps=8; S.frame_start=1; S.frame_end=240
 S.render.image_settings.file_format='PNG'
 S.world.color=(.015,.02,.035)
 def mat(n,c,metal=0,rough=.45,emit=0):
