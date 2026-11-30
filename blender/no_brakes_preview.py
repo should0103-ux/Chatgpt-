@@ -4,7 +4,11 @@ from mathutils import Vector
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)
 for d in list(bpy.data.materials): bpy.data.materials.remove(d)
 S=bpy.context.scene
-S.render.engine='BLENDER_WORKBENCH'
+S.render.engine='BLENDER_EEVEE'
+S.eevee.use_gtao=True
+S.eevee.gtao_distance=3
+S.eevee.gtao_factor=1.35
+S.eevee.use_soft_shadows=True
 S.display.shading.light='STUDIO'
 S.display.shading.studio_light='paint.sl'
 S.display.shading.color_type='MATERIAL'
