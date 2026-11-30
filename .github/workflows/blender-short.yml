@@ -1,0 +1,50 @@
+name: Blender Original 3D Short Render
+on:
+  push:
+    branches: [main]
+    paths:
+      - "blender/**"
+      - ".github/workflows/blender-short.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg
+          blender --version
+          ffmpeg -version | head -n 2
+      - name: Render original 30-second Blender animation
+        run: |
+          mkdir -p /tmp/frames
+          blender -b -t 2 --python blender/silent_witness.py
+      - name: Assemble MP4
+        run: |
+          ffmpeg -y -framerate 24 -start_number 1 -i /tmp/frames/frame_%04d.png \
+            -c:v libx264 -preset veryfast -crf 21 -pix_fmt yuv420p \
+            -vf "scale=480:854:flags=lanczos,format=yuv420p" \
+            -movflags +faststart silent-witness-preview.mp4
+      - name: Create simple original ambient sound
+        run: |
+          ffmpeg -y -f lavfi -i "sine=frequency=55:sample_rate=48000:duration=30" \
+            -f lavfi -i "sine=frequency=82.4:sample_rate=48000:duration=30" \
+            -filter_complex "[0:a]volume=0.035[a0];[1:a]volume=0.018[a1];[a0][a1]amix=inputs=2,afade=t=in:st=0:d=2,afade=t=out:st=27:d=3[a]" \
+            -map "[a]" -c:a aac -b:a 96k ambient.m4a
+          ffmpeg -y -i silent-witness-preview.mp4 -i ambient.m4a \
+            -c:v copy -c:a aac -shortest -movflags +faststart silent-witness-final.mp4
+      - name: Upload MP4 and Blender project
+        uses: actions/upload-artifact@v4
+        with:
+          name: silent-witness-30sec-preview
+          path: |
+            silent-witness-final.mp4
+            /tmp/silent_witness.blend
+          if-no-files-found: error
+          retention-days: 7
