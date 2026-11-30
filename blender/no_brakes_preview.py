@@ -357,8 +357,8 @@ for f,loc,rot in [
     key(crash_car,f,loc,rot)
 # Animate the orange lead car advancing in the lane
 key(orange_car,1,(0,33,0),(0,0,0))
-key(150,(0,27,0),(0,0,0))
-key(250,(0,22,0),(0,0,0))
+key(orange_car,150,(0,27,0),(0,0,0))
+key(orange_car,250,(0,22,0),(0,0,0))
 
 # ---------- Traffic-light city section ----------
 for x in (-11,11):
