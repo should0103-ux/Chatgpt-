@@ -19,8 +19,8 @@ S.display.shading.cavity_ridge_factor=1.3
 S.display.shading.cavity_valley_factor=1.1
 S.display.shading.background_type='WORLD'
 S.display.shading.show_specular_highlight=True
-S.render.resolution_x=360; S.render.resolution_y=640; S.render.resolution_percentage=100
-S.render.fps=8; S.frame_start=1; S.frame_end=240
+S.render.resolution_x=540; S.render.resolution_y=960; S.render.resolution_percentage=100
+S.render.fps=12; S.frame_start=1; S.frame_end=360
 S.render.image_settings.file_format='PNG'
 S.world.color=(.12,.16,.24)
 S.world.use_nodes=True
@@ -71,13 +71,19 @@ cube('Red hood',(0,3.1,.65),(3.3,2.2,.18),red,.12)
 cube('Windshield top',(0,1.85,2.6),(3.8,.18,.18),dark,.08)
 for x in [-1.8,1.8]: cube('A pillar',(x,1.85,1.95),(.18,.2,1.35),dark,.06)
 # Omit the opaque windshield pane in this first-person render so the camera can see the road.
-cyl('Steering wheel',(0,.52,1.58),.58,.12,rubber,(math.pi/2,0,0))
-cyl('Steering hub',(0,.45,1.58),.19,.16,dark,(math.pi/2,0,0))
+bpy.ops.mesh.primitive_torus_add(major_radius=.52,minor_radius=.075,major_segments=48,minor_segments=12,location=(0,.52,1.58),rotation=(math.pi/2,0,0)); wheel=bpy.context.object; wheel.name='Steering wheel rim'; wheel.data.materials.append(rubber)
+cyl('Steering hub',(0,.45,1.58),.16,.16,dark,(math.pi/2,0,0))
+for ang in [0,2.1,4.2]:
+ sp=cube('Steering wheel spoke',(0,.46,1.58),(.075,.1,.45),dark,.025); sp.rotation_euler[1]=ang
 for x in [-.8,0,.8]: cube('Dashboard screen',(x,.55,1.48),(.58,.04,.22),dark,.04)
 cyl('Speedometer rim',(-.8,.47,1.55),.19,.05,white,(math.pi/2,0,0))
 cube('Warning display',(0,.44,1.34),(.7,.04,.09),amber,.02)
-for x in [-.5,.5]:
- arm=uv('Driver arm',(x,.5,1.25),(.16,.48,.16),mat('Sleeve '+str(x),(.08,.1,.15),.1,.45)); arm.rotation_euler[0]=-.25
+for x in [-.52,.52]:
+ sleeve=uv('Driver forearm',(x,.12,1.48),(.15,.62,.17),mat('Blue denim sleeve '+str(x),(.07,.16,.32),.05,.5)); sleeve.rotation_euler[0]=-.22
+ hand=uv('Driver hand',(x*.9,.62,1.59),(.13,.16,.12),mat('Skin '+str(x),(.62,.34,.22),0,.55)); hand.rotation_euler[1]=x*.25
+for x in [-.42,.42]:
+ leg=uv('Driver thigh',(x,-.05,.75),(.23,.78,.24),mat('Jeans '+str(x),(.055,.1,.22),0,.7)); leg.rotation_euler[0]=-.12
+ shoe=uv('Driver shoe',(x,.65,.48),(.2,.35,.13),rubber); shoe.rotation_euler[0]=-.1
 # stopped vehicle and traffic light
 car=cube('Stopped car ahead',(0,14,.72),(2.2,4.2,1.15),dark,.28)
 cube('Rear window',(0,12.3,1.35),(1.55,.08,.45),glass,.06)
@@ -85,19 +91,21 @@ for x in [-.72,.72]: cube('Brake lamp',(x,11.88,.85),(.3,.08,.25),red,.04)
 cube('Traffic signal',(3,27,4),(.55,.4,1.8),dark,.12)
 for z in [4.55,4,3.45]: uv('Signal lens',(3,26.75,z),(.17,.09,.17),amber)
 # Driver camera: first-person, then exterior crash angle
-bpy.ops.object.camera_add(location=(0,-1.5,1.75)); cam=bpy.context.object; S.camera=cam; cam.data.lens=34; cam.data.clip_end=250
-aim(cam,(0,10,1.5)); drive_rot=cam.rotation_euler.copy()
+bpy.ops.object.camera_add(location=(0,-.8,2.25)); cam=bpy.context.object; S.camera=cam; cam.data.lens=38; cam.data.clip_end=250
+aim(cam,(0,14,1.45)); drive_rot=cam.rotation_euler.copy()
 sun('Large soft moonlight',(math.radians(28),math.radians(-18),math.radians(-20)),2.0,(.45,.62,1))
 light('Cool dashboard fill',(0,-1,4),900,(.22,.42,1),5)
 light('Red cinematic rim',(0,4,3),650,(1,.035,.015),4)
 light('Moonlit road',(0,18,10),1200,(.35,.5,1),8)
-key(cam,1,(0,-1.5,1.75),drive_rot); key(cam,105,(0,-1.5,1.75),drive_rot)
-key(cam,135,(0,-.6,1.25),(drive_rot.x+math.radians(22),drive_rot.y,drive_rot.z))
-key(cam,165,(0,-1.5,1.75),drive_rot); key(cam,260,(0,-1.2,1.8),drive_rot)
+key(cam,1,(0,-.8,2.25),drive_rot); key(cam,95,(0,-.8,2.25),drive_rot)
+down_rot=(drive_rot.x+math.radians(38),drive_rot.y,drive_rot.z)
+key(cam,100,(0,-.55,1.8),down_rot); key(cam,128,(0,-.55,1.8),down_rot)
+key(cam,145,(0,-.8,2.25),drive_rot); key(cam,180,(0,-.8,2.25),drive_rot)
+key(cam,210,(0,-.8,2.25),drive_rot); key(cam,240,(0,-.8,2.25),drive_rot)
 cam.location=(7,8,5); aim(cam,(0,10,0)); exterior_rot=cam.rotation_euler.copy()
-key(cam,160,(7,8,5),exterior_rot); key(cam,240,(5,2,4),exterior_rot)
-key(car,160,(0,14,.72),(0,0,0)); key(car,185,(1,10,1.2),(math.radians(25),0,math.radians(12)))
-key(car,215,(2,8,1.8),(math.radians(95),0,math.radians(35))); key(car,240,(2,8,1.8),(math.radians(95),0,math.radians(35)))
+key(cam,250,(7,8,5),exterior_rot); key(cam,360,(5,2,4),exterior_rot)
+key(car,250,(0,14,.72),(0,0,0)); key(car,290,(1,10,1.2),(math.radians(25),0,math.radians(12)))
+key(car,325,(2,8,1.8),(math.radians(95),0,math.radians(35))); key(car,360,(2,8,1.8),(math.radians(95),0,math.radians(35)))
 # 3D opening text
 bpy.ops.object.text_add(location=(0,0,3.1),rotation=(0,0,0)); title=bpy.context.object; title.data.body='BRAKES FAILED'; title.data.size=.28; title.data.align_x='CENTER'; title.data.materials.append(amber)
 title.keyframe_insert(data_path='location',frame=1); title.keyframe_insert(data_path='location',frame=60)
