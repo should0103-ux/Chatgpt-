@@ -19,10 +19,10 @@ jobs:
       - name: Render 30-second vertical animation in Blender
         run: |
           mkdir -p /tmp/frames
-          blender --background --python blender/no_brakes_preview.py
+          blender --background --factory-startup --python blender/no_brakes_preview.py
       - name: Encode MP4
         run: |
-          ffmpeg -y -framerate 15 -i /tmp/frames/frame_%04d.png \
+          ffmpeg -y -framerate 12 -i /tmp/frames/frame_%04d.png \
             -c:v libx264 -preset medium -crf 21 -pix_fmt yuv420p \
             -movflags +faststart -vf "scale=360:640" \
             no-brakes-30s-preview.mp4
