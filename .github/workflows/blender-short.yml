@@ -1,10 +1,5 @@
 name: Blender Original 3D Short Render
 on:
-  push:
-    branches: [main]
-    paths:
-      - "blender/**"
-      - ".github/workflows/blender-short.yml"
   workflow_dispatch:
 permissions:
   contents: read
