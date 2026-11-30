@@ -87,8 +87,11 @@ try: S.eevee.taa_render_samples=16
 except Exception: pass
 S.render.use_motion_blur=False
 for o in bpy.data.objects:
- if o.animation_data and o.animation_data.action:
-  for fc in o.animation_data.action.fcurves:
-   for kp in fc.keyframe_points: kp.interpolation='BEZIER'
+ try:
+  action=o.animation_data.action if o.animation_data else None
+  if action and hasattr(action,'fcurves'):
+   for fc in action.fcurves:
+    for kp in fc.keyframe_points: kp.interpolation='BEZIER'
+ except Exception: pass
 os.makedirs('/tmp/frames',exist_ok=True)
 bpy.ops.render.render(animation=True)
