@@ -23,9 +23,8 @@ jobs:
       - name: Encode MP4
         run: |
           ffmpeg -y -framerate 12 -i /tmp/frames/frame_%04d.png \
-            -c:v libx264 -preset medium -crf 21 -pix_fmt yuv420p \
-            -movflags +faststart -vf "scale=360:640" \
-            no-brakes-30s-preview.mp4
+            -c:v libx264 -preset medium -crf 19 -pix_fmt yuv420p \
+            -movflags +faststart no-brakes-30s-preview.mp4
       - name: Upload preview video
         uses: actions/upload-artifact@v4
         with:
