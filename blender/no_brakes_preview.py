@@ -4,9 +4,17 @@ from mathutils import Vector
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)
 for d in list(bpy.data.materials): bpy.data.materials.remove(d)
 S=bpy.context.scene
-S.render.engine='CYCLES'
-S.cycles.samples=4
-S.cycles.use_denoising=True
+S.render.engine='BLENDER_WORKBENCH'
+S.display.shading.light='STUDIO'
+S.display.shading.studio_light='paint.sl'
+S.display.shading.color_type='MATERIAL'
+S.display.shading.show_shadows=True
+S.display.shading.show_cavity=True
+S.display.shading.cavity_type='BOTH'
+S.display.shading.cavity_ridge_factor=1.3
+S.display.shading.cavity_valley_factor=1.1
+S.display.shading.background_type='WORLD'
+S.display.shading.show_specular_highlight=True
 S.render.resolution_x=360; S.render.resolution_y=640; S.render.resolution_percentage=100
 S.render.fps=8; S.frame_start=1; S.frame_end=240
 S.render.image_settings.file_format='PNG'
@@ -91,6 +99,8 @@ bpy.ops.object.text_add(location=(0,0,3.1),rotation=(0,0,0)); title=bpy.context.
 title.keyframe_insert(data_path='location',frame=1); title.keyframe_insert(data_path='location',frame=60)
 S.view_settings.view_transform='Standard'
 S.render.image_settings.color_mode='RGBA'; S.render.image_settings.file_format='PNG'
+S.camera=cam
+S.frame_set(1)
 S.render.filepath='/tmp/frames/frame_'; S.render.use_file_extension=True
 S.render.film_transparent=False
 S.render.threads_mode='FIXED'; S.render.threads=2
