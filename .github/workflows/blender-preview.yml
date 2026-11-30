@@ -15,7 +15,7 @@ jobs:
       - name: Install Blender and FFmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender ffmpeg
+          sudo apt-get install -y --no-install-recommends blender ffmpeg
       - name: Render 30-second vertical animation in Blender
         run: |
           mkdir -p /tmp/frames
