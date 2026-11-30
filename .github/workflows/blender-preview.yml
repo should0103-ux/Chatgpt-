@@ -1,0 +1,40 @@
+name: Blender 3D Short Preview
+on:
+  push:
+    paths:
+      - "blender/**"
+      - ".github/workflows/blender-preview.yml"
+  workflow_dispatch:
+jobs:
+  render:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg
+      - name: Render 30-second vertical animation in Blender
+        run: |
+          mkdir -p /tmp/frames
+          blender --background --python blender/no_brakes_preview.py
+      - name: Encode MP4
+        run: |
+          ffmpeg -y -framerate 15 -i /tmp/frames/frame_%04d.png \
+            -c:v libx264 -preset medium -crf 21 -pix_fmt yuv420p \
+            -movflags +faststart -vf "scale=360:640" \
+            no-brakes-30s-preview.mp4
+      - name: Upload preview video
+        uses: actions/upload-artifact@v4
+        with:
+          name: no-brakes-30s-preview
+          path: no-brakes-30s-preview.mp4
+          retention-days: 7
+      - name: Upload render frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: no-brakes-render-frames
+          path: /tmp/frames/frame_*.png
+          retention-days: 2
