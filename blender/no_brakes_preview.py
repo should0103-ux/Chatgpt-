@@ -450,6 +450,9 @@ for obj in bpy.data.objects:
 
 S.render.image_settings.file_format='PNG'
 S.render.filepath='/tmp/frames/frame_'
-S.frame_set(1)
+# Render a frame slice when launched by the parallel GitHub Actions matrix.
+S.frame_start=int(os.environ.get('FRAME_START','1'))
+S.frame_end=int(os.environ.get('FRAME_END','360'))
+S.frame_set(S.frame_start)
 os.makedirs('/tmp/frames',exist_ok=True)
 bpy.ops.render.render(animation=True)
