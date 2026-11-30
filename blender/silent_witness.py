@@ -17,7 +17,9 @@ def mat(name,color,metal=0,rough=.65,emission=None):
     m=bpy.data.materials.new(name); m.diffuse_color=(*color,1); m.use_nodes=True
     bs=m.node_tree.nodes.get('Principled BSDF'); bs.inputs['Base Color'].default_value=(*color,1); bs.inputs['Metallic'].default_value=metal; bs.inputs['Roughness'].default_value=rough
     if emission:
-        bs.inputs['Emission Color'].default_value=(*color,1); bs.inputs['Emission Strength'].default_value=emission
+        ek='Emission Color' if 'Emission Color' in bs.inputs else 'Emission'
+        bs.inputs[ek].default_value=(*color,1)
+        if 'Emission Strength' in bs.inputs: bs.inputs['Emission Strength'].default_value=emission
     return m
 navy=mat('Midnight blue',(.018,.045,.09)); wall=mat('Blue grey plaster',(.09,.14,.22)); floor=mat('Polished slate',(.035,.055,.075),.1,.35)
 fur=mat('Dog charcoal fur',(.12,.16,.19)); tan=mat('Dog warm markings',(.48,.28,.12)); eye=mat('Eyes',(.008,.01,.014),.1,.18); gold=mat('Warm brass',(.65,.34,.08),.65,.28)
@@ -106,8 +108,11 @@ camkey(505,(0,-3.8,2.2),(0,.5,1.2),46)
 camkey(648,(0,-2.7,1.8),(0,.8,1.25),50)
 camkey(720,(0,-2.4,1.7),(0,.8,1.25),50)
 # smooth camera transitions
-for fc in cam.animation_data.action.fcurves:
- for k in fc.keyframe_points: k.interpolation='BEZIER'
+try:
+ if hasattr(cam.animation_data.action,'fcurves'):
+  for fc in cam.animation_data.action.fcurves:
+   for k in fc.keyframe_points: k.interpolation='BEZIER'
+except Exception: pass
 # dog subtle breathing and tail movement
 for frame in [1,36,72,108,144,180,216,252,288,324,360,396,432,468,504,540,576,612,648,684,720]:
  scene.frame_set(frame); bpy.data.objects['Dog torso'].scale.z=1 if frame%72<36 else 1.025; bpy.data.objects['Dog torso'].keyframe_insert(data_path='scale',frame=frame)
