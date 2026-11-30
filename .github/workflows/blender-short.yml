@@ -17,7 +17,6 @@ jobs:
         uses: actions/checkout@v4
       - name: Install Blender and FFmpeg
         run: |
-          sudo apt-get update
           sudo apt-get install -y blender ffmpeg
           blender --version
           ffmpeg -version | head -n 2
