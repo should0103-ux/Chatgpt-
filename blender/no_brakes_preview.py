@@ -4,9 +4,11 @@ from mathutils import Vector
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)
 for d in list(bpy.data.materials): bpy.data.materials.remove(d)
 S=bpy.context.scene
-S.render.engine='BLENDER_EEVEE'
+S.render.engine='CYCLES'
+S.cycles.samples=8
+S.cycles.use_denoising=True
 S.render.resolution_x=360; S.render.resolution_y=640; S.render.resolution_percentage=100
-S.render.fps=15; S.frame_start=1; S.frame_end=450
+S.render.fps=12; S.frame_start=1; S.frame_end=360
 S.render.image_settings.file_format='PNG'
 S.world.color=(.015,.02,.035)
 def mat(n,c,metal=0,rough=.45,emit=0):
@@ -83,8 +85,7 @@ S.view_settings.view_transform='Standard'
 S.render.image_settings.color_mode='RGBA'; S.render.image_settings.file_format='PNG'
 S.render.filepath='/tmp/frames/frame_'; S.render.use_file_extension=True
 S.render.film_transparent=False
-try: S.eevee.taa_render_samples=16
-except Exception: pass
+S.render.threads_mode='FIXED'; S.render.threads=2
 S.render.use_motion_blur=False
 for o in bpy.data.objects:
  try:
