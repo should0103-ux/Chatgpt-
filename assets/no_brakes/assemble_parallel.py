@@ -1,3 +1,4 @@
+# Rebuild trigger: use Blender 3.0-compatible Eevee engine for preview.
 import bpy,glob,os
 from mathutils import Vector
 bpy.ops.object.select_all(action="SELECT");bpy.ops.object.delete(use_global=False)
