@@ -26,16 +26,16 @@ jobs:
           name: part-${{ matrix.part }}
           path: output/${{ matrix.part }}.blend
           retention-days: 14
-  should01_asset:
+  should01_assets:
     uses: should0103-ux/Should01/.github/workflows/asset-worker.yml@main
     with:
-      part: human
-  should02_asset:
+      parts: '["human","cliff","effects"]'
+  should02_assets:
     uses: should0103-ux/Should02/.github/workflows/asset-worker.yml@main
     with:
-      part: environment
+      parts: '["road","background","lighting"]'
   assemble:
-    needs: [local_parts, should01_asset, should02_asset]
+    needs: [local_parts, should01_assets, should02_assets]
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
