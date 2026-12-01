@@ -17,9 +17,9 @@ S.eevee.use_soft_shadows = True
 S.render.resolution_x = 540
 S.render.resolution_y = 960
 S.render.resolution_percentage = 100
-S.render.fps = 12
+S.render.fps = 32
 S.frame_start = 1
-S.frame_end = 360
+S.frame_end = 960
 S.render.image_settings.file_format = 'PNG'
 S.render.image_settings.color_mode = 'RGBA'
 S.render.film_transparent = False
@@ -437,22 +437,62 @@ title.keyframe_insert(data_path='hide_render',frame=1)
 title.hide_render=True
 title.keyframe_insert(data_path='hide_render',frame=42)
 
-# Make animation interpolation smooth, except markers remain hard camera cuts.
+# Add continuous cinematic camera motion and wheel rotation before retiming.
+# These curves make every shot breathe and track instead of holding like still photos.
+def animate_camera(cam, f0, f1, push=0.18, sway=0.045):
+    base=cam.location.copy()
+    rot=cam.rotation_euler.copy()
+    for f,dx,dy,dz,rx,rz in [
+        (f0,0,0,0,0,0),
+        (f0+(f1-f0)*.33,sway,push*.33,.025,math.radians(.35),math.radians(.5)),
+        (f0+(f1-f0)*.66,-sway,push*.72,-.015,math.radians(-.25),math.radians(-.35)),
+        (f1,0,push,0,0,0)]:
+        cam.location=base+Vector((dx,dy,dz))
+        cam.rotation_euler=(rot.x+rx,rot.y,rot.z+rz)
+        cam.keyframe_insert(data_path='location',frame=int(f))
+        cam.keyframe_insert(data_path='rotation_euler',frame=int(f))
+for camera,span in [
+    (cam_drive,(1,37)),(cam_gauge,(37,61)),(cam_pedals,(61,85)),
+    (cam_gear,(85,121)),(cam_drive,(121,181)),(cam_sign,(181,217)),
+    (cam_traffic,(217,253)),(cam_overhead,(253,289)),
+    (cam_crash,(289,331)),(cam_roll,(331,360))]:
+    animate_camera(camera,*span,push=.24 if camera in (cam_drive,cam_traffic,cam_crash) else .12)
+
+# Spin traffic wheels continuously; animate steering and crash vehicle through the shots.
+for obj in bpy.data.objects:
+    if 'rubber tire' in obj.name.lower():
+        base=obj.rotation_euler.copy()
+        obj.rotation_euler[1]=base.y
+        obj.keyframe_insert(data_path='rotation_euler',frame=1)
+        obj.rotation_euler[1]=base.y+math.tau*5
+        obj.keyframe_insert(data_path='rotation_euler',frame=360)
+
+# Smooth curves, then scale the original 360-frame layout to 960 rendered frames.
+# 960 source frames at 32 fps = 30 seconds; FFmpeg resamples to 900 frames at 30 fps.
+scale=960.0/360.0
 for obj in bpy.data.objects:
     try:
         action=obj.animation_data.action if obj.animation_data else None
         if action and hasattr(action,'fcurves'):
             for fc in action.fcurves:
                 for kp in fc.keyframe_points:
+                    kp.co.x *= scale
+                    kp.handle_left.x *= scale
+                    kp.handle_right.x *= scale
                     kp.interpolation='BEZIER'
     except Exception:
         pass
+for marker in S.timeline_markers:
+    marker.frame=int(round(marker.frame*scale))
 
+S.render.fps=32
+S.frame_start=1
+S.frame_end=960
 S.render.image_settings.file_format='PNG'
 S.render.filepath='/tmp/frames/frame_'
 # Render a frame slice when launched by the parallel GitHub Actions matrix.
 S.frame_start=int(os.environ.get('FRAME_START','1'))
-S.frame_end=int(os.environ.get('FRAME_END','360'))
+S.frame_end=int(os.environ.get('FRAME_END','960'))
 S.frame_set(S.frame_start)
 os.makedirs('/tmp/frames',exist_ok=True)
 bpy.ops.render.render(animation=True)
