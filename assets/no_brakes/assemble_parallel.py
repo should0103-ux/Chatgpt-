@@ -45,8 +45,11 @@ bpy.ops.mesh.primitive_plane_add(size=50, location=(0, 0, -0.28))
 bpy.context.object.name = "Neutral Preview Ground"
 
 scene = bpy.context.scene
-scene.render.engine = "BLENDER_EEVEE"
-scene.eevee.taa_render_samples = 16
+scene.render.engine = "BLENDER_WORKBENCH"
+scene.display.shading.light = "STUDIO"
+scene.display.shading.color_type = "MATERIAL"
+scene.display.shading.show_shadows = True
+scene.display.shading.show_cavity = True
 scene.render.resolution_x = 720
 scene.render.resolution_y = 1280
 scene.render.resolution_percentage = 50
@@ -55,9 +58,6 @@ scene.render.filepath = "output/no-brakes-preview.png"
 scene.render.film_transparent = False
 scene.view_settings.view_transform = "Standard"
 scene.view_settings.look = "None"
-scene.display.shading.light = "STUDIO"
-scene.display.shading.color_type = "MATERIAL"
-
 os.makedirs("output", exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath="output/no-brakes-assembled.blend")
 bpy.ops.render.render(write_still=True)
