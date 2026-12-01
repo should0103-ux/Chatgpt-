@@ -1,20 +1,63 @@
-# Rebuild trigger: use Blender 3.0-compatible Eevee engine for preview.
-import bpy,glob,os
+# Stable Blender 3.0.1 scene assembly + low-cost Eevee preview.
+import bpy, glob, os
 from mathutils import Vector
-bpy.ops.object.select_all(action="SELECT");bpy.ops.object.delete(use_global=False)
-for f in glob.glob("output/parts/*.blend"):
- with bpy.data.libraries.load(f,link=False) as (src,dst):dst.objects=src.objects
- for o in dst.objects:
-  if o:bpy.context.scene.collection.objects.link(o)
-bpy.ops.object.camera_add(location=(-8,-10,6));cam=bpy.context.object;cam.rotation_euler=(Vector((0,0,1.2))-cam.location).to_track_quat('-Z','Y').to_euler();bpy.context.scene.camera=cam;cam.data.lens=45
-for loc,powr in [((-4,-4,7),1800),((3,2,5),1200),((0,5,4),900)]:
- bpy.ops.object.light_add(type="AREA",location=loc);l=bpy.context.object;l.data.energy=powr;l.data.shape="DISK";l.data.size=5;l.rotation_euler=(Vector((0,0,1))-l.location).to_track_quat('-Z','Y').to_euler()
-bpy.ops.mesh.primitive_plane_add(size=40,location=(0,0,-.22));bpy.context.object.name="Studio floor"
-s=bpy.context.scene
-s.render.engine="BLENDER_WORKBENCH"
-s.display.shading.light="STUDIO";s.display.shading.color_type="MATERIAL";s.display.shading.show_shadows=True;s.display.shading.show_cavity=True
-s.render.resolution_x=1080;s.render.resolution_y=720;s.render.resolution_percentage=50
-s.render.image_settings.file_format="PNG";s.render.filepath="output/no-brakes-preview.png"
-os.makedirs("output",exist_ok=True)
+
+bpy.ops.object.select_all(action="SELECT")
+bpy.ops.object.delete(use_global=False)
+
+# Import all independently generated native Blender assets.
+for path in sorted(glob.glob("output/parts/*.blend")):
+    with bpy.data.libraries.load(path, link=False) as (src, dst):
+        dst.objects = src.objects
+    for obj in dst.objects:
+        if obj:
+            bpy.context.scene.collection.objects.link(obj)
+
+# Strip unsupported/invalid weighted-normal modifiers emitted by old Blender.
+for obj in list(bpy.context.scene.objects):
+    for mod in list(obj.modifiers):
+        if mod.type == "WEIGHTED_NORMAL":
+            obj.modifiers.remove(mod)
+
+# Camera framing for a readable assembly overview.
+bpy.ops.object.camera_add(location=(-10, -13, 8))
+cam = bpy.context.object
+cam.name = "Assembly Preview Camera"
+cam.rotation_euler = (Vector((0, 0, 1.1)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+cam.data.lens = 42
+cam.data.clip_end = 500
+bpy.context.scene.camera = cam
+
+# Simple, compatible area lights.
+for loc, power, size in [
+    ((-4, -4, 8), 2200, 6),
+    ((4, 2, 6), 1500, 5),
+    ((0, 7, 5), 1100, 4),
+]:
+    bpy.ops.object.light_add(type="AREA", location=loc)
+    light = bpy.context.object
+    light.data.energy = power
+    light.data.shape = "DISK"
+    light.data.size = size
+    light.rotation_euler = (Vector((0, 0, 1)) - light.location).to_track_quat("-Z", "Y").to_euler()
+
+bpy.ops.mesh.primitive_plane_add(size=50, location=(0, 0, -0.28))
+bpy.context.object.name = "Neutral Preview Ground"
+
+scene = bpy.context.scene
+scene.render.engine = "BLENDER_EEVEE"
+scene.eevee.taa_render_samples = 16
+scene.render.resolution_x = 720
+scene.render.resolution_y = 1280
+scene.render.resolution_percentage = 50
+scene.render.image_settings.file_format = "PNG"
+scene.render.filepath = "output/no-brakes-preview.png"
+scene.render.film_transparent = False
+scene.view_settings.view_transform = "Standard"
+scene.view_settings.look = "Medium High Contrast"
+scene.display.shading.light = "STUDIO"
+scene.display.shading.color_type = "MATERIAL"
+
+os.makedirs("output", exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath="output/no-brakes-assembled.blend")
 bpy.ops.render.render(write_still=True)
