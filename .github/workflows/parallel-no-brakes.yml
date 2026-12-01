@@ -44,10 +44,10 @@ jobs:
           pattern: part-*
           path: output/parts
           merge-multiple: true
-      - name: Install Blender
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends blender
+      - name: Install Blender and virtual display
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends blender xvfb
       - name: Assemble scene and render preview
-        run: blender --background --python assets/no_brakes/assemble_parallel.py
+        run: xvfb-run -a blender --background --python assets/no_brakes/assemble_parallel.py
       - uses: actions/upload-artifact@v4
         with:
           name: no-brakes-assembled
