@@ -54,7 +54,7 @@ scene.render.image_settings.file_format = "PNG"
 scene.render.filepath = "output/no-brakes-preview.png"
 scene.render.film_transparent = False
 scene.view_settings.view_transform = "Standard"
-scene.view_settings.look = "Medium High Contrast"
+scene.view_settings.look = "None"
 scene.display.shading.light = "STUDIO"
 scene.display.shading.color_type = "MATERIAL"
 
