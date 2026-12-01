@@ -7,24 +7,36 @@ on:
       - ".github/workflows/parallel-no-brakes.yml"
   workflow_dispatch:
 jobs:
-  parts:
-    runs-on: ubuntu-latest
+  local_parts:
+    runs-on: ubuntu-22.04
     strategy:
       fail-fast: false
       matrix:
-        part: [car, human, interior, environment]
+        part: [car, interior]
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y blender
-      - run: mkdir -p output && blender --background --python assets/no_brakes/parallel_parts.py -- ${{ matrix.part }} output/${{ matrix.part }}.blend
+      - name: Install Blender
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends blender
+      - name: Build asset
+        run: |
+          mkdir -p output
+          blender --background --python assets/no_brakes/parallel_parts.py -- "${{ matrix.part }}" "output/${{ matrix.part }}.blend"
       - uses: actions/upload-artifact@v4
         with:
           name: part-${{ matrix.part }}
           path: output/${{ matrix.part }}.blend
           retention-days: 14
+  should01_asset:
+    uses: should0103-ux/Should01/.github/workflows/asset-worker.yml@main
+    with:
+      part: human
+  should02_asset:
+    uses: should0103-ux/Should02/.github/workflows/asset-worker.yml@main
+    with:
+      part: environment
   assemble:
-    needs: parts
-    runs-on: ubuntu-latest
+    needs: [local_parts, should01_asset, should02_asset]
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -32,8 +44,10 @@ jobs:
           pattern: part-*
           path: output/parts
           merge-multiple: true
-      - run: sudo apt-get update && sudo apt-get install -y blender
-      - run: blender --background --python assets/no_brakes/assemble_parallel.py
+      - name: Install Blender
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends blender
+      - name: Assemble scene and render preview
+        run: blender --background --python assets/no_brakes/assemble_parallel.py
       - uses: actions/upload-artifact@v4
         with:
           name: no-brakes-assembled
