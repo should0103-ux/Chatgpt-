@@ -165,9 +165,9 @@ scene.render.engine='CYCLES'
 scene.cycles.samples=32
 scene.render.resolution_x=1080; scene.render.resolution_y=1920; scene.render.resolution_percentage=50
 scene.render.image_settings.file_format='PNG'
-scene.render.filepath='//car_asset_inspection.png'
+scene.render.filepath='output/no-brakes-car-v01.png'
 scene.world.color=(0.025,0.025,0.025)
 # Set camera view and save asset file.
 bpy.ops.object.select_all(action='DESELECT')
 shell.select_set(True); bpy.context.view_layer.objects.active=shell
-print('NO BRAKES asset 01 created: procedural sports car. Inspect render before approval.')
+import os\nos.makedirs('output', exist_ok=True)\nbpy.ops.wm.save_as_mainfile(filepath='output/no-brakes-car-v01.blend')\nbpy.ops.render.render(write_still=True)\nprint('NO BRAKES asset 01 created and saved: output/no-brakes-car-v01.blend')\n
