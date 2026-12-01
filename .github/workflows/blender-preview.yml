@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 jobs:
   render:
-    name: Render segment ${{ matrix.part }}
+    name: Render 192-frame segment ${{ matrix.part }}
     runs-on: ubuntu-22.04
     timeout-minutes: 360
     strategy:
@@ -16,13 +16,13 @@ jobs:
         include:
           - part: 1
             start: 1
-            end: 72
+            end: 192
           - part: 2
-            start: 73
-            end: 144
+            start: 193
+            end: 384
           - part: 3
-            start: 145
-            end: 216
+            start: 385
+            end: 576
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
@@ -49,19 +49,19 @@ jobs:
     uses: should0103-ux/Should01/.github/workflows/render-worker.yml@main
     with:
       part: "4"
-      start_frame: 217
-      end_frame: 288
+      start_frame: 577
+      end_frame: 768
 
   render-should02:
     name: Render segment 5 on Should02 runner
     uses: should0103-ux/Should02/.github/workflows/render-worker.yml@main
     with:
       part: "5"
-      start_frame: 289
-      end_frame: 360
+      start_frame: 769
+      end_frame: 960
 
   encode:
-    name: Assemble final 30-second MP4
+    name: Assemble smooth 30-second 30-FPS MP4
     needs: [render, render-should01, render-should02]
     runs-on: ubuntu-22.04
     timeout-minutes: 30
@@ -78,8 +78,9 @@ jobs:
           path: /tmp/frames
       - name: Encode final MP4
         run: |
-          test "$(find /tmp/frames -name 'frame_*.png' | wc -l)" -eq 360
-          ffmpeg -y -framerate 12 -start_number 1 -i /tmp/frames/frame_%04d.png \
+          test "$(find /tmp/frames -name 'frame_*.png' | wc -l)" -eq 960
+          ffmpeg -y -framerate 32 -start_number 1 -i /tmp/frames/frame_%04d.png \
+            -vf "fps=30,scale=540:960:flags=lanczos" -frames:v 900 \
             -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p \
             -movflags +faststart no-brakes-30s-final.mp4
       - name: Upload final video
