@@ -1,0 +1,43 @@
+name: Parallel No Brakes Build
+on:
+  push:
+    paths:
+      - "assets/no_brakes/parallel_parts.py"
+      - "assets/no_brakes/assemble_parallel.py"
+      - ".github/workflows/parallel-no-brakes.yml"
+  workflow_dispatch:
+jobs:
+  parts:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [car, human, interior, environment]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y blender
+      - run: mkdir -p output && blender --background --python assets/no_brakes/parallel_parts.py -- ${{ matrix.part }} output/${{ matrix.part }}.blend
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.part }}
+          path: output/${{ matrix.part }}.blend
+          retention-days: 14
+  assemble:
+    needs: parts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          path: output/parts
+          merge-multiple: true
+      - run: sudo apt-get update && sudo apt-get install -y blender
+      - run: blender --background --python assets/no_brakes/assemble_parallel.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: no-brakes-assembled
+          path: |
+            output/no-brakes-assembled.blend
+            output/no-brakes-preview.png
+          retention-days: 14
