@@ -1,0 +1,30 @@
+name: Build No Brakes Car Asset
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "assets/no_brakes/car_asset_v01.py"
+      - ".github/workflows/build-car-asset.yml"
+jobs:
+  build-car:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+      - name: Generate native Blender asset and preview
+        run: |
+          mkdir -p output
+          blender --background --python assets/no_brakes/car_asset_v01.py
+      - name: Upload Blender project and render
+        uses: actions/upload-artifact@v4
+        with:
+          name: no-brakes-car-asset-v01
+          path: |
+            output/no-brakes-car-v01.blend
+            output/no-brakes-car-v01.png
+          if-no-files-found: error
+          retention-days: 14
